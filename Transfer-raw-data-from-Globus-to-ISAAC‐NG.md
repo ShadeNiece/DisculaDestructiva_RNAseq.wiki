@@ -1,0 +1,1 @@
+In Globus, select the double pane window, give permissions, specify endpoint on ISAAC-NG (UTK ISAAC-NG DTN1), 
