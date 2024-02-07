@@ -1,0 +1,1 @@
+Welcome to the 2024_Discula_RNAseq_TranscriptomeAssembly wiki!
