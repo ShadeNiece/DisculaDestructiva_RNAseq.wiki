@@ -19,7 +19,7 @@ I received an email from Globus on 2/7/2024 that my RNAseq data was available fo
 * In Globus, select the double panel window in the top right corner
 * In the new panel, click on the "Collection" search area and enter "UTK ISAAC-NG DTN1". This should pop up something to click on below. This may then request that you login and grant consent to transfer, so do that if it pops up.
 * I was redirected back to the file manager page. The new collection and path where my data will be transferred was autopopulated. I did have to specify a different path because the one that autopopulated was my login directory `/nfs/home/lwy647/`, which does not allow much storage at all and will stop the transfer if you try to do it there.
-* New directory where data is being transferred to: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/`
+* New directory where data is being transferred to is `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/`. IMPORTANT: I had to hit enter after pasting in the new path because it kept trying to transfer to `/nfs/home/lwy647/` if I just pasted the new path and started the transfer.
 
 ## 3. Data Transfer
 Now that both endpoints are configured, I was able to begin transferring data to from Globus to my directory in ISAAC-NG.
