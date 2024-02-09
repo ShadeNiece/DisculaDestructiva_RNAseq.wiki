@@ -22,7 +22,7 @@ I received an email from Globus on 2/7/2024 that my RNAseq data was available fo
 * New directory where data is being transferred to: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/`
 
 ## 3. Data Transfer
-Now that both endpoints are configured, I was able to begin transferring data to from Globus to ISAAC-NG DTN1.
+Now that both endpoints are configured, I was able to begin transferring data to from Globus to my directory in ISAAC-NG.
 * I selected all files to be transferred on the left panel, and then I clicked "Start" directly above. This submitted a transfer request.
 * I clicked on the transfer request, and it showed the progress of transfer, how many total files are being transferred, etc. I had 145 files with a total of GB of data that took hrs to transfer.
 
