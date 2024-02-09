@@ -1,1 +1,1 @@
-Welcome to the 2024_Discula_RNAseq_TranscriptomeAssembly wiki!
+This wiki includes all the documentation for the RNAseq analysis (DGE) and transcriptome assembly for Discula destructiva.
