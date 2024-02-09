@@ -24,9 +24,12 @@ I received an email from Globus on 2/7/2024 that my RNAseq data was available fo
 ## 3. Data Transfer
 Now that both endpoints are configured, I was able to begin transferring data to from Globus to my directory in ISAAC-NG.
 * I selected all files to be transferred on the left panel, and then I clicked "Start" directly above. This submitted a transfer request.
-* I clicked on the transfer request, and it showed the progress of transfer, how many total files are being transferred, etc. I had 145 files with a total of GB of data that took hrs to transfer.
+* I clicked on the transfer request, and it showed the progress of transfer, how many total files are being transferred, etc.
+* I had 144 RNAseq files & 1 checksum file with a total of 94.24GB of data that took 3 minutes to transfer.
 
-## 4. Navigate to directory in ISAAC to retrieve data
-
-
-## 5. 
+## 4. Navigate to directory in ISAAC to verify proper data transfer
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/
+wc -l checksums.md5
+```
+* There are 144 lines in the checksum file, so we do have all our files.
