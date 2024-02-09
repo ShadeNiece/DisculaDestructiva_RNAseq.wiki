@@ -33,3 +33,4 @@ cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/
 wc -l checksums.md5
 ```
 * There are 144 lines in the checksum file, so we do have all our files.
+* I also did `ls -lh` to make sure that there were no empty files.
