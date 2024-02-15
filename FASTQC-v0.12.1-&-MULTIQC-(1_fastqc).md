@@ -25,13 +25,15 @@ nano run_fastqc.qsh
 #!/bin/bash
 #SBATCH --job-name=rna_fastqc
 #SBATCH --nodes=1
-#SBATCH --ntasks=30
-#SBATCH --mem=50G
+#SBATCH --ntasks=1
+#SBATCH --mem=5G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --time=24:00:00
+#SBATCH --time=1:00:00
 #SBATCH --array=0-90
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
@@ -46,19 +48,14 @@ FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
 # create output file name
 OUT=$(echo $FQ | sed 's/.fastq.gz/.fastQC.out/')
 
-# make output directory to hold all fastqc directories
 mkdir fastqc_out
-
-#make fastqc output directory for each file
 mkdir fastqc_out/$OUT
 
 fastqc \
         -o fastqc_out/$OUT \
         $FQ \
-        -t 1 \
-	>& fastQC_out.txt
+        -t 1
 ```
-
 
 ## 5. Run FastQC
 ```
@@ -66,6 +63,47 @@ sbatch run_fastqc.qsh
 ```
 * all slurm outputs can be removed after completion
 
-## 6. Run MultiQC
+## 6. Run FastQC again with other arrays 91-144
+```
+#!/bin/bash
+#SBATCH --job-name=rna_fastqc
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --mem=5G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --array=91-144
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+# creating an array variable containing the file names
+FILES=($(ls -1 *.fastq.gz))
+
+# get specific file name, assign it to FQ1
+        # note that FILES variable is 0-indexed so
+        # for convenience, begin the task IDs with 0
+FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+# create output file name
+OUT=$(echo $FQ | sed 's/.fastq.gz/.fastQC.out/')
+
+mkdir fastqc_out
+mkdir fastqc_out/$OUT
+
+fastqc \
+        -o fastqc_out/$OUT \
+        $FQ \
+        -t 1
+```
+* There was one file that was empty because I specified one too many arrays, but I made sure I had all 144 files by going into the `fastqc_out` directory and doing `ls | wc -l` to count the number of subsequent directories, which was 144 so we're good.
+
+## 7. Run MultiQC
+```
+conda install  -c bioconda multiqc
+multiqc .
 
 
