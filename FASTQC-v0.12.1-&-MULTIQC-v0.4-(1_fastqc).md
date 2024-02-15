@@ -113,5 +113,7 @@ multiqc .
 ```
 # In personal computer terminal:
 scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc/multiqc_report.html' .
+open multiqc_report.html
 ```
+Here is some of the plots:
 
