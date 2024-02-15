@@ -106,5 +106,5 @@ fastqc \
 # I made sure I'm back in my main `1_fastqc` directory
 conda install  -c bioconda multiqc
 multiqc .
-
+```
 
