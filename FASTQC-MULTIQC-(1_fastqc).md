@@ -58,5 +58,6 @@ fastqc \
 ```
 sbatch run_fastqc.qsh
 ```
+* all slurm outputs can be removed after completion
 
 
