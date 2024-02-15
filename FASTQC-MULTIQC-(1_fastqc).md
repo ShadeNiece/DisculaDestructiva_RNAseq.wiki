@@ -30,7 +30,7 @@ nano run_fastqc.qsh
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
 # creating an array variable containing the file names
-FILES=($(ls -1 *.fastq.gz))
+FILES=($(ls -1 ../../raw_data/*.fastq.gz))
 
 # get specific file name, assign it to FQ1
         # note that FILES variable is 0-indexed so
@@ -40,15 +40,9 @@ FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
 # create output file name
 OUT=$(echo $FQ | sed 's/.fastq.gz/.fastQC.out/')
 
-for file in ../../raw_data/*.fastq.gz
-do
-  	base=$(basename "$file" | sed 's/.fastq.gz//')
-        echo "File $file"
-        echo "Base $base"
-        mkdir $base.fastQC
-
-        fastqc --threads 30
-done
+fastqc \
+        -- threads 30 \
+        > $OUT
 ```
 
 
