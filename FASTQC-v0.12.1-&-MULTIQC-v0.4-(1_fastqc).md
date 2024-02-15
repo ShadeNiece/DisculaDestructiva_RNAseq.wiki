@@ -107,4 +107,11 @@ fastqc \
 conda install  -c bioconda multiqc
 multiqc .
 ```
+* This will produce a directory named `multiqc_report_data` and an html file named `multiqc_report.html` that I'm going to copy over to my desktop and look at
+
+## 8. Copy MultiQC output to desktop
+```
+# In personal computer terminal:
+scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc/multiqc_report.html' .
+```
 
