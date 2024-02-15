@@ -20,7 +20,7 @@ conda activate fastqc
 ```
 nano run_fastqc.qsh
 ```
-
+I have 144 files, and ISAAC has max task arrays set to 90, so I will need to run two sets of this script: one for 0-90 and one for 91-144
 ```
 #!/bin/bash
 #SBATCH --job-name=rna_fastqc
@@ -103,6 +103,7 @@ fastqc \
 
 ## 7. Run MultiQC
 ```
+# I made sure I'm back in my main `1_fastqc` directory
 conda install  -c bioconda multiqc
 multiqc .
 
