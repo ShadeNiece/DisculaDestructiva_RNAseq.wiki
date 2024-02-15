@@ -31,6 +31,9 @@ Now that both endpoints are configured, I was able to begin transferring data fr
 ```
 cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/
 wc -l checksums.md5
+# you can also do this to make sure hexadecimal codes match between the checksums.md5 file and the actual file
+md5sum -c checksums.md5
 ```
 * There are 144 lines in the checksum file, so we do have all our files.
+* All hexadecimal codes came back as "OK", so we're good.
 * I also did `ls -lh` to make sure that there were no empty files.
