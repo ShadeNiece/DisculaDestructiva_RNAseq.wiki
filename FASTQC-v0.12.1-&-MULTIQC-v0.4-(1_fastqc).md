@@ -115,5 +115,14 @@ multiqc .
 scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc/multiqc_report.html' .
 open multiqc_report.html
 ```
-Here is some of the plots:
+Here are some of the plots:
+![fastqc_sequence_quality_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/d5c63621-ebe6-41b0-bf91-604aca8db15d)
+
+![fastqc_per_seq_quality_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/8560cc11-89cb-4eb1-ab50-146889503a45)
+
+![fastqc_adapter_content_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/0576a8a4-5916-4ca8-a762-ff2a43c436fc)
+
+![fastqc_seq_dup_levels_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/2acf40ec-9747-43f2-a117-df8d444de8eb)
+
+
 
