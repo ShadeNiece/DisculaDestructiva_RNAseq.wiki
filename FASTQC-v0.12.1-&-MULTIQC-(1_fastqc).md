@@ -4,13 +4,19 @@
 cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc
 ```
 
-## 2. Set up FastQC conda environment
+## 2. Symbolically link raw data to current directory
+```
+ln -s ../../raw_data/*.fastqc.gz .
+```
+
+
+## 3. Set up FastQC conda environment
 ```
 conda create -n fastqc -c bioconda fastqc
 conda activate fastqc
 ```
 
-## 3. Make nano script to run FastQC
+## 4. Make nano script to run FastQC
 ```
 nano run_fastqc.qsh
 ```
@@ -54,10 +60,12 @@ fastqc \
 ```
 
 
-## 4. Run FastQC
+## 5. Run FastQC
 ```
 sbatch run_fastqc.qsh
 ```
 * all slurm outputs can be removed after completion
+
+## 6. Run MultiQC
 
 
