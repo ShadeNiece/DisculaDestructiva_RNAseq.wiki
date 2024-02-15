@@ -50,13 +50,13 @@ OUT=$(echo $FQ | sed 's/.fastq.gz//')
 
 # define read 1 and read 2 from the array
 r1=${FQ}
-r2=`sed "s/R1*.fastq.gz/R2*.fastq.gz/" <(echo ${FQ})`
+r2=`sed 's/R1_001.fastq.gz/R2_001.fastq.gz/' <(echo ${FQ})`
 
 echo "Read 1: $r1"
 echo "Read 2: $r2"
 
 fastp -i ${r1} -o fastp_out/${r1_out} \
-         -I ${r2} -O fastp_out/${r2_out} \
+         -I ${r2} -o fastp_out/${r2_out} \
         --adapter_fasta universal_adapters.fasta \
         --average_qual 30 \
         --detect_adapter_for_pe \
