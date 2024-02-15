@@ -4,7 +4,13 @@
 cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc
 ```
 
-## 2. Make nano script to run FastQC
+## 2. Set up FastQC conda environment
+```
+conda create -n fastqc -c bioconda fastqc
+conda activate fastqc
+```
+
+## 3. Make nano script to run FastQC
 ```
 nano run_fastqc.qsh
 ```
@@ -22,8 +28,6 @@ nano run_fastqc.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-module load fastqc
-
 for file in ../../raw_data/*.fastq.gz
 do
   	base=$(basename "$file" | sed 's/.fastq.gz//')
@@ -32,12 +36,12 @@ do
 done
 ```
 
-Before running FastQC, make the `fastqc_output` directory
+Before running FastQC, make the `fastqc_output` directory.
 ```
 mkdir fastqc_output
 ```
 
-## 3. Run FastQC
+## 4. Run FastQC
 ```
 sbatch run_fastqc.qsh
 ```
