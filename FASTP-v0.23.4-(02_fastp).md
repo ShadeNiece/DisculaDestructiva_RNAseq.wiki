@@ -27,7 +27,7 @@ ln -s ../../../universal_adaptors.fasta .
 #!/bin/bash
 #SBATCH --job-name=fastp_array
 #SBATCH --nodes=1
-#SBATCH --ntasks=20
+#SBATCH --ntasks=10
 #SBATCH --mem=15G
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
@@ -65,7 +65,7 @@ fastp -i ${r1} -o fastp_out/${r1_out} \
         --adapter_fasta universal_adapters.fasta \
         --detect_adapter_for_pe \
         --length_required 30 \
-        --thread 30 \
+        --thread 10 \
         --html fastp_out/${OUT}.html \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
         --unpaired2 fastp_out/unpaired/${OUT}_unpaired
