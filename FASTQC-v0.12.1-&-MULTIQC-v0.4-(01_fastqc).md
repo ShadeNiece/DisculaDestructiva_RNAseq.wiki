@@ -1,7 +1,7 @@
 # Run FastQC/MultiQC
 ## 1. Navigate to directory
 ```
-cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/01_fastqc
 ```
 
 ## 2. Symbolically link raw data to current directory
@@ -103,7 +103,7 @@ fastqc \
 
 ## 7. Run MultiQC
 ```
-# I made sure I'm back in my main `1_fastqc` directory
+# I made sure I'm back in my main `01_fastqc` directory
 conda install  -c bioconda multiqc
 multiqc .
 ```
@@ -112,7 +112,7 @@ multiqc .
 ## 8. Copy MultiQC output to desktop
 ```
 # In personal computer terminal:
-scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/1_fastqc/multiqc_report.html' .
+scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/01_fastqc/multiqc_report.html' .
 open multiqc_report.html
 ```
 Here are some of the plots:
