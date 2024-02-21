@@ -78,3 +78,4 @@ fastp -i ${r1} -o fastp_out/${r1_out} \
         --unpaired2 fastp_out/unpaired/${OUT}_unpaired
 ```
 * In an effort to reduce bias introduction to my future DGE analysis, I don't want to implement too stringent filtering. Thus, I only filtered for adaptor contamination as well as a base read length of at least 30bp. Reads that are too short to be uniquely placed will be multi mapped and filtered later, so it's better to have less stringent filtering here.
+* `-Q`: disable quality filtering (quality filtering is enabled by default (Q score of 15), so I'm disabling any quality filtering whatsoever.
