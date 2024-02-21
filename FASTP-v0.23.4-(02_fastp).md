@@ -32,7 +32,7 @@ ln -s ../../../universal_adaptors.fasta .
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --array=1-90
+#SBATCH --array=0-90
 #SBATCH -o %x_%A_%a.out
 #SBATCH -e %x_%A_%a.err
 #SBATCH --time=1:00:00
