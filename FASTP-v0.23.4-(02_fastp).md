@@ -32,7 +32,7 @@ ln -s ../../../universal_adaptors.fasta .
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --array=0-90
+#SBATCH --array=1-90
 #SBATCH -o %x_%A_%a.out
 #SBATCH -e %x_%A_%a.err
 #SBATCH --time=1:00:00
@@ -41,6 +41,10 @@ ln -s ../../../universal_adaptors.fasta .
 
 echo "host name : " `hostname`
 echo This is array task number $SLURM_ARRAY_TASK_ID
+
+# Activate conda environment
+eval "$(conda shell.bash hook)"
+conda activate fastp
 
 # create an array variable containing the file names
 FILES=($(ls -1 *R1*.fastq.gz))
@@ -53,25 +57,29 @@ FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
 # create an output file name
 OUT=$(echo $FQ | sed 's/.fastq.gz//')
 
+#Make outdirectories
+mkdir fastp_out
+mkdir fastp_out/unpaired
+
 # define read 1 and read 2 from the array
 r1=${FQ}
 r2=`sed 's/R1_001.fastq.gz/R2_001.fastq.gz/' <(echo ${FQ})`
 
-############################################ Make r1 & r2 output files ############################################
-r1_out=`sed 's/.F.fq.gz/.r1.fq.gz/' <(echo ${ARRAY_FILE})`
-r2_out=`sed 's/.R.fq.gz/.r2.fq.gz/' <(echo ${r2})`
-####################################################################################################################################
+r1_out=$(basename $r1 | sed 's/_001.fastq.gz/_trimmed.fastq.gz/')
+r2_out=$(basename $r2 | sed 's/_001.fastq.gz/_trimmed.fastq.gz/')
 
 echo "Read 1: $r1"
 echo "Read 2: $r2"
-echo "Read 1 Out: $r1_out"
-echo "Read 2 Out: $r2_out"
 
-fastp -i ${r1} -o fastp_out/${r1_out} \
-         -I ${r2} -o fastp_out/${r2_out} \
+fastp \
+        -i ${r1} \
+        -o fastp_out/${r1_out} \
+        -I ${r2} \
+        -O fastp_out/${r2_out} \
         --adapter_fasta universal_adapters.fasta \
         --detect_adapter_for_pe \
         --length_required 30 \
+        --disable_quality_filtering \
         --thread 10 \
         --html fastp_out/${OUT}.html \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
