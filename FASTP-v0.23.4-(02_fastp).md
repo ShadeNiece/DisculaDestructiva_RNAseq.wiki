@@ -23,6 +23,7 @@ ln -s ../../../universal_adaptors.fasta .
 ```
 
 ## 5. Run fastp
+The following is for task array 0-90. Another one will need to be ran for 91-144 after it finishes since Isaac only does 90 task arrays at one time.
 ```
 #!/bin/bash
 #SBATCH --job-name=fastp_array
