@@ -17,7 +17,12 @@ conda create -n fastp -c bioconda fastp
 conda activate fast
 ```
 
-## 4. Run fastp
+## 4. Symbolically link Illumina adaptors fasta file
+```
+ln -s ../../../universal_adaptors.fasta .
+```
+
+## 5. Run fastp
 ```
 #!/bin/bash
 #SBATCH --job-name=fastp_array
@@ -58,15 +63,11 @@ echo "Read 2: $r2"
 fastp -i ${r1} -o fastp_out/${r1_out} \
          -I ${r2} -o fastp_out/${r2_out} \
         --adapter_fasta universal_adapters.fasta \
-        --average_qual 30 \
         --detect_adapter_for_pe \
-        --qualified_quality_phred 30 \
-        --cut_front \
-        --cut_tail \
-        --cut_window_size 4 \
-        --length_required 50 \
-        --thread 20 \
+        --length_required 30 \
+        --thread 30 \
         --html fastp_out/${OUT}.html \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
         --unpaired2 fastp_out/unpaired/${OUT}_unpaired
 ```
+* In an effort to reduce bias introduction to my future DGE analysis, I don't want to implement too stringent filtering. Thus, I only filtered for adaptor contamination as well as a base read length of at least 30bp. Reads that are too short to be uniquely placed will be multi mapped and filtered later, so it's better to have less stringent filtering here.
