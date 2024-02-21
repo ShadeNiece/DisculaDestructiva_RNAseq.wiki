@@ -14,7 +14,7 @@ ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data/*.fas
 ## 3. Set up fast conda environment
 ```
 conda create -n fastp -c bioconda fastp
-conda activate fast
+conda activate fastp
 ```
 
 ## 4. Symbolically link Illumina adaptors fasta file
