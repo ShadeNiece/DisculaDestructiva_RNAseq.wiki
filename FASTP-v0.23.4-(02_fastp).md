@@ -57,8 +57,15 @@ OUT=$(echo $FQ | sed 's/.fastq.gz//')
 r1=${FQ}
 r2=`sed 's/R1_001.fastq.gz/R2_001.fastq.gz/' <(echo ${FQ})`
 
+############################################ Make r1 & r2 output files ############################################
+r1_out=`sed 's/.F.fq.gz/.r1.fq.gz/' <(echo ${ARRAY_FILE})`
+r2_out=`sed 's/.R.fq.gz/.r2.fq.gz/' <(echo ${r2})`
+####################################################################################################################################
+
 echo "Read 1: $r1"
 echo "Read 2: $r2"
+echo "Read 1 Out: $r1_out"
+echo "Read 2 Out: $r2_out"
 
 fastp -i ${r1} -o fastp_out/${r1_out} \
          -I ${r2} -o fastp_out/${r2_out} \
