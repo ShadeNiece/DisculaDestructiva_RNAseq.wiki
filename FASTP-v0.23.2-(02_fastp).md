@@ -95,3 +95,50 @@ Now I can run multiQC
 conda activate fastqc
 multiqc .
 ```
+
+I left out the json part out of my script that was supposed to create a json file for every sample, so I'm just re-running fastqc in the `fastp_out` directory and then running multiqc.
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/02_fastp/fastp_out
+```
+```
+nano run_fastqc.qsh
+
+#!/bin/bash
+#SBATCH --job-name=rna_fastqc
+#SBATCH --nodes=1
+#SBATCH --ntasks=1
+#SBATCH --mem=5G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --time=1:00:00
+#SBATCH --array=0-71
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+# creating an array variable containing the file names
+FILES=($(ls -1 *.fastq.gz))
+
+# get specific file name, assign it to FQ1
+        # note that FILES variable is 0-indexed so
+        # for convenience, begin the task IDs with 0
+FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+# create output file name
+OUT=$(echo $FQ | sed 's/.fastq.gz/.fastQC.out/')
+
+mkdir fastqc_out
+mkdir fastqc_out/$OUT
+
+fastqc \
+        -o fastqc_out/$OUT \
+        $FQ \
+        -t 1
+```
+
+Run multiqc after fastqc finishes
+```
+multiqc .
+```
