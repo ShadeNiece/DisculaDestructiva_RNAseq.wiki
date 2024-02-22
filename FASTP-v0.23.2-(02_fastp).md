@@ -92,5 +92,6 @@ I forgot that fastp runs in pairs, so I didn't actually need 144 iterations, I j
 
 Now I can run multiQC
 ```
-
+conda activate fastqc
+multiqc .
 ```
