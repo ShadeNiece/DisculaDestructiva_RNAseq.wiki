@@ -88,3 +88,9 @@ fastp \
 ```
 * In an effort to reduce bias introduction to my future DGE analysis, I don't want to implement too stringent filtering. Thus, I only filtered for adaptor contamination as well as a base read length of at least 30bp. Reads that are too short to be uniquely placed will be multi mapped and filtered later, so it's better to have less stringent filtering here.
 * `-Q`: disable quality filtering (quality filtering is enabled by default (Q score of 15), so I'm disabling any quality filtering whatsoever.
+I forgot that fastp runs in pairs, so I didn't actually need 144 iterations, I just had 72
+
+Now I can run multiQC
+```
+
+```
