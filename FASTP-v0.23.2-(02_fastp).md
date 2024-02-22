@@ -211,4 +211,11 @@ fastp \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
         --unpaired2 fastp_out/unpaired/${OUT}_unpaired
 ```
+After re-running fastp, I then re-ran fastqc and multiqc
+```
+conda activate fastqc
+sbatch run_fastqc.qsh
+multiqc .
+```
 
+After copying to my desktop and looking at the multiqc output, there ended up being even more adaptors present after trimming with the additional poly-G and poly-A filters..not sure exactly why. I think testing other trimmers would be beneficial to compare if this is just a fastp issue or consistent across different trimmers. I will be testing Skewer now.
