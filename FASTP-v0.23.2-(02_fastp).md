@@ -142,3 +142,73 @@ Run multiqc after fastqc finishes
 ```
 multiqc .
 ```
+
+After looking at the trimmed multiqc report, there were still poly-A and poly-G adaptors present. These can both be set as flags in fastp, so I'm going re-run fastp with those flags and also go ahead and fix my previous json file issue mentioned above. 
+
+## 6. Re-run fastp
+```
+#!/bin/bash
+#SBATCH --job-name=fastp_array
+#SBATCH --nodes=1
+#SBATCH --ntasks=10
+#SBATCH --mem=15G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --array=0-71
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --time=3:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+echo "host name : " `hostname`
+echo This is array task number $SLURM_ARRAY_TASK_ID
+
+# Activate conda environment
+eval "$(conda shell.bash hook)"
+conda activate fastp
+
+# create an array variable containing the file names
+FILES=($(ls -1 *R1*.fastq.gz))
+
+# get specific file name, assign it to the array function
+        # note that FILE variable is 0-indexed so
+        # for convenience we also began the task IDs with 0
+FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+# create an output file name
+OUT=$(echo $FQ | sed 's/.fastq.gz//')
+
+#Make outdirectories
+mkdir fastp_out
+mkdir fastp_out/unpaired
+
+# define read 1 and read 2 from the array
+r1=${FQ}
+r2=`sed 's/R1_001.fastq.gz/R2_001.fastq.gz/' <(echo ${FQ})`
+
+r1_out=$(basename $r1 | sed 's/_001.fastq.gz/_trimmed.fastq.gz/')
+r2_out=$(basename $r2 | sed 's/_001.fastq.gz/_trimmed.fastq.gz/')
+
+echo "Read 1: $r1"
+echo "Read 2: $r2"
+
+fastp \
+        -i ${r1} \
+        -o fastp_out/${r1_out} \
+        -I ${r2} \
+        -O fastp_out/${r2_out} \
+        --adapter_fasta universal_adapters.fasta \
+        --detect_adapter_for_pe \
+        --length_required 30 \
+        --disable_quality_filtering \
+        --trim_poly_g \
+        --trim_poly_x \
+        --thread 10 \
+        --json fastp_out/${OUT}.json \
+        --html fastp_out/${OUT}.html \
+        --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
+        --unpaired2 fastp_out/unpaired/${OUT}_unpaired
+```
+
