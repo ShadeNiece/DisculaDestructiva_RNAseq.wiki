@@ -58,7 +58,7 @@ cat ASIII_2_1Oak*R1_001.fastq.gz > AS111_1OAK_combined_R1.fastq.gz
 cat ASIII_2_1Oak*R2_001.fastq.gz > AS111_1OAK_combined_R2.fastq.gz
 ```
 
-3. Now remove the symlinked filed since we don't need those anymore
+3. Now remove the symlinked files since we don't need those anymore
 ```
 rm *001.fastq.gz
 ```
