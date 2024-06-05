@@ -2,6 +2,7 @@
 * Genome Assembly GitHub: https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly/wiki/Discula-destructiva-HiFi-Assembly-%5BUPDATED%5D
 * Genome Annotation GitHub: [https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly/wiki/Discula-destructiva-Genome-Annotation](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly/wiki/Discula-destructiva-Genome-Annotation)
 
+## Pipeline
 <details><summary> 01. Read Processing </summary>
 <p>
 
