@@ -66,7 +66,7 @@ rm *001.fastq.gz
 </details>
 </p>
 
-<details><summary> 02. FastQC (v0.12.1) </summary>
+<details><summary> 02. FastQC (v0.12.1) Pre-Trimming </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/02_fastqc`
