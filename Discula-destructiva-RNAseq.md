@@ -71,9 +71,9 @@ rm *001.fastq.gz
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/02_fastqc`
 
-1. Symlink raw RNAseq reads
+1. Symlink raw RNAseq reads for the combined isolates/treatments
 ```
-ln -s ../../raw_data/*.fastqc.gz .
+ln -s ../01_read_renaming/*.fastq.gz .
 ```
 
 2. Set up FastQC conda environment
@@ -84,78 +84,149 @@ conda activate fastqc
 
 3. Run FastQC v0.12.1
 ```
-nano run_fastqc.qsh
+nano 01_run_fastqc.qsh
 ```
 ```
 #!/bin/bash
 #SBATCH --job-name=rna_fastqc
 #SBATCH --nodes=1
-#SBATCH --ntasks=1
+#SBATCH --ntasks=20
 #SBATCH --mem=5G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus
-#SBATCH --qos=campus
-#SBATCH --time=1:00:00
-#SBATCH --array=0-90
-#SBATCH -o %x_%A_%a.out
-#SBATCH -e %x_%A_%a.err
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=5:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-# creating an array variable containing the file names
-FILES=($(ls -1 *.fastq.gz))
+eval "$(conda shell.bash hook)"
+conda activate fastqc
 
-# get specific file name, assign it to FQ1
-        # note that FILES variable is 0-indexed so
-        # for convenience, begin the task IDs with 0
-FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+for file  in *.fastq.gz
+do
+  	BASE=$(basename "$file" | sed 's/.fastq//')
+        echo "File $file"
+        echo "Base $BASE"
+        mkdir $BASE.fastQC
 
-# create output file name
-OUT=$(echo $FQ | sed 's/.fastq.gz/.fastQC.out/')
-
-mkdir fastqc_out
-mkdir fastqc_out/$OUT
-
-fastqc \
-        -o fastqc_out/$OUT \
-        $FQ \
-        -t 1
+        fastqc -o $BASE.fastQC --threads 20 $file >& $BASE.fastQC.out
+done
 ```
 ```
-sbatch run_fastqc.qsh
+sbatch 01_run_fastqc.qsh
 ```
-* all slurm outputs can be removed after deletion
 
-4. Run MultiQC v0.4
+4. Run MultiQC v1.0.dev0
 ```
 # within the same `02_fastqc` directory:
-conda install  -c bioconda multiqc
+conda create -n multiqc -c bioconda multiqc
+conda activate multiqc
 multiqc .
 ```
-* This will produce a directory named `multiqc_report_data` and an html file named `multiqc_report.html` that I'm going to copy over to my desktop and look at.
+* This will produce a directory named `multiqc_data` and an html file named `multiqc_report.html` that I'm going to copy over to my desktop and look at.
 
-5. Copy MultiQC output to desktop
-```
-# In personal computer terminal:
-scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/01_fastqc/multiqc_report.html' .
-open multiqc_report.html
-```
+![fastqc_per_base_sequence_quality_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/0705b9b3-1d55-4e63-b8e4-057cb77384a3)
 
-Here are some of the plots, which I'm happy with!
+![fastqc_per_sequence_gc_content_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/f7b316b0-fc46-4bb5-8a84-b37b35388d43)
 
-![fastqc_sequence_quality_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/d5c63621-ebe6-41b0-bf91-604aca8db15d)
-
-![fastqc_per_seq_quality_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/8560cc11-89cb-4eb1-ab50-146889503a45)
-
-![fastqc_adapter_content_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/0576a8a4-5916-4ca8-a762-ff2a43c436fc)
-
-![fastqc_seq_dup_levels_plot](https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/2acf40ec-9747-43f2-a117-df8d444de8eb)
-
+<img width="909" alt="Screen Shot 2024-06-16 at 3 26 58 PM" src="https://github.com/ShadeNiece/DisculaDestructiva_RNAseq_TranscriptomeAssembly/assets/115371111/8846dd77-b0f6-420a-bcbd-4ac6b21b6849">
 
 </details>
 </p>
 
-<details><summary> 03. STAR </summary>
+
+<details><summary> 03. Fastp (v0.23.2) </summary>
+<p>
+
+1. Symlink raw RNAseq reads for the combined isolates/treatments as well as the universal adaptors file
+```
+ln -s ../01_read_renaming/*.fastq.gz .
+ln -s ../../../universal_adapters.fasta .
+```
+
+2. Install Fastp
+```
+conda create -n fastp -c bioconda fastp
+```
+
+3. Run Fastp
+```
+nano 01_run_fastp.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=fastp_array
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=25G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --array=0-35
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+echo "host name : " `hostname`
+echo This is array task number $SLURM_ARRAY_TASK_ID
+
+# Activate conda environment
+eval "$(conda shell.bash hook)"
+conda activate fastp
+
+# create an array variable containing the file names
+FILES=($(ls -1 *R1.fastq.gz))
+
+# get specific file name, assign it to the array function
+        # note that FILE variable is 0-indexed so
+        # for convenience we also began the task IDs with 0
+FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+# create an output file name
+OUT=$(echo $FQ | sed 's/.fastq.gz//')
+
+#Make outdirectories
+mkdir fastp_out
+mkdir fastp_out/unpaired
+
+# define read 1 and read 2 from the array
+r1=${FQ}
+r2=`sed 's/R1.fastq.gz/R2.fastq.gz/' <(echo ${FQ})`
+
+r1_out=$(basename $r1 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
+r2_out=$(basename $r2 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
+
+echo "Read 1: $r1"
+echo "Read 2: $r2"
+
+fastp \
+        -i ${r1} \
+        -o fastp_out/${r1_out} \
+        -I ${r2} \
+        -O fastp_out/${r2_out} \
+        --adapter_fasta universal_adapters.fasta \
+        --detect_adapter_for_pe \
+        --length_required 30 \
+        --disable_quality_filtering \
+        --trim_poly_g \
+        --trim_poly_x \
+        --thread 30 \
+        --json fastp_out/${OUT}.json \
+        --html fastp_out/${OUT}.html \
+        --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
+        --unpaired2 fastp_out/unpaired/${OUT}_unpaired
+
+```
+```
+sbatch 01_run_fastp.qsh
+```
+
+</details>
+</p>
+
+<details><summary> 04. STAR </summary>
 <p>
 
 1. Link the gff3 annotation file from Sphinx to Isaac
