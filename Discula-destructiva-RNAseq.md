@@ -155,10 +155,54 @@ Here are some of the plots, which I'm happy with!
 </details>
 </p>
 
-<details><summary> 03.  </summary>
+<details><summary> 03. STAR </summary>
 <p>
 
-text
+1. Link the gff3 annotation file from Sphinx to Isaac
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_STAR/
+mkdir dd_genome_index
+cd dd_genome_index
+scp 'lwy647@sphinx.ag.utk.edu:/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd.gff3' .
+```
+
+2. Copy the masked genome
+```
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_STAR/
+cp dd_as111_100x_final_nu_final_mt_combined.fasta.masked ../../DisculaDestructiva_RNAseq/analysis/03_STAR/
+```
+
+3. Index genome
+```
+nano 01_index_genome.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_star
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STA$
+        --runMode genomeGenerate \
+        --genomeDir dd_genome_index \
+        --genomeSAindexNbases 12 \
+        --genomeFastaFiles dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+        --runThreadN 40 \
+        --sjdbGTFfile ./dd_genome_index/dd.gff3 \
+        --sjdbGTFtagExonParentTranscript Parent \
+        --sjdbOverhang 149
+```
+```
+sbatch 01_index_genome.qsh
+````
+
 
 </details>
 </p>
