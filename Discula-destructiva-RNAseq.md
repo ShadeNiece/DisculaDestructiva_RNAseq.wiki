@@ -226,7 +226,59 @@ sbatch 01_run_fastp.qsh
 </details>
 </p>
 
-<details><summary> 04. STAR </summary>
+
+<details><summary> 04. FastQC (v0.12.1) Post-Trimming </summary>
+<p>
+
+1. Link trimmed reads
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_fastp/fastp_out/*trimmed.fastq.gz .
+```
+
+2. Run FastQC v0.12.1
+```
+nano 01_run_fastqc.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=rna_fastqc
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=5G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate fastqc
+
+for file  in *.fastq.gz
+do
+  	BASE=$(basename "$file" | sed 's/.fastq//')
+        echo "File $file"
+        echo "Base $BASE"
+        mkdir $BASE.fastQC
+
+        fastqc -o $BASE.fastQC --threads 30 $file >& $BASE.fastQC.out
+done
+```
+```
+sbatch 01_run_fastqc.qsh
+```
+
+3. Run MultiQC (v1.0.dev0)
+```
+conda activate multiqc
+multiqc .
+```
+
+</details>
+</p>
+
+<details><summary> 05. STAR </summary>
 <p>
 
 1. Link the gff3 annotation file from Sphinx to Isaac
