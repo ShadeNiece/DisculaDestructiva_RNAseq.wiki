@@ -157,11 +157,11 @@ nano 01_run_fastp.qsh
 #!/bin/bash
 #SBATCH --job-name=fastp_array
 #SBATCH --nodes=1
-#SBATCH --ntasks=30
+#SBATCH --ntasks=20
 #SBATCH --mem=25G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus-bigmem
-#SBATCH --qos=campus-bigmem
+#SBATCH --partition=campus
+#SBATCH --qos=campus
 #SBATCH --array=0-35
 #SBATCH -o %x_%A_%a.out
 #SBATCH -e %x_%A_%a.err
@@ -212,7 +212,7 @@ fastp \
         --disable_quality_filtering \
         --trim_poly_g \
         --trim_poly_x \
-        --thread 30 \
+        --thread 20 \
         --json fastp_out/${OUT}.json \
         --html fastp_out/${OUT}.html \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
