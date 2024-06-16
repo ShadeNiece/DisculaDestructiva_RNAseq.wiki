@@ -203,6 +203,44 @@ nano 01_index_genome.qsh
 sbatch 01_index_genome.qsh
 ````
 
+4. Map reads
+```
+mkdir rna_reads
+ln -s ../../01_read_renaming/*.fastq.gz .
+```
+```
+nano 02_STAR_RNAseq_mapping.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_star_mapping
+#SBATCH --nodes=1
+#SBATCH --ntasks=40
+#SBATCH --mem=250G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+for R1 in ./rna_reads/*_R1.fastq.gz; do
+  R2=$( sed 's/_R1/_R2/' <(echo $R1) )
+  BASE=$( basename $R1 | sed 's/_R1.fastq.gz//g')
+
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STA$
+        --genomeDir dd_genome_index \
+        --readFilesIn $R1 $R2 \
+        --readFilesCommand zcat \
+        --outFileNamePrefix ${BASE}. \
+        --outSAMtype BAM SortedByCoordinate \
+        --runThreadN 40 \
+        --outTmpDir .tmp_${BASE}/
+done
+```
+```
+sbatch 02_STAR_RNAseq_mapping.qsh
+```
 
 </details>
 </p>
