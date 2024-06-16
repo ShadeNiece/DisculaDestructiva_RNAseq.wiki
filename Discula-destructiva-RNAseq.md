@@ -168,7 +168,7 @@ scp 'lwy647@sphinx.ag.utk.edu:/pickett_sphinx/projects/lwy647/DisculaDestructiva
 
 2. Copy the masked genome
 ```
-cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_STAR/
+cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
 cp dd_as111_100x_final_nu_final_mt_combined.fasta.masked ../../DisculaDestructiva_RNAseq/analysis/03_STAR/
 ```
 
@@ -228,13 +228,15 @@ for R1 in ./rna_reads/*_R1.fastq.gz; do
   R2=$( sed 's/_R1/_R2/' <(echo $R1) )
   BASE=$( basename $R1 | sed 's/_R1.fastq.gz//g')
 
-/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STA$
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --genomeDir dd_genome_index \
         --readFilesIn $R1 $R2 \
         --readFilesCommand zcat \
         --outFileNamePrefix ${BASE}. \
         --outSAMtype BAM SortedByCoordinate \
-        --runThreadN 40
+        --runThreadN 40 \
+       --limitBAMsortRAM 237374182400 \
+>& star_${BASE}.out
 done
 ```
 ```
