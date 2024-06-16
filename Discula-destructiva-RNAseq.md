@@ -234,8 +234,7 @@ for R1 in ./rna_reads/*_R1.fastq.gz; do
         --readFilesCommand zcat \
         --outFileNamePrefix ${BASE}. \
         --outSAMtype BAM SortedByCoordinate \
-        --runThreadN 40 \
-        --outTmpDir .tmp_${BASE}/
+        --runThreadN 40
 done
 ```
 ```
