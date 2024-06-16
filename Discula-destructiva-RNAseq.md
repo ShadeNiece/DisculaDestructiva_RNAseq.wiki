@@ -162,7 +162,7 @@ nano 01_run_fastp.qsh
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --array=0-35
+#SBATCH --array=0-17
 #SBATCH -o %x_%A_%a.out
 #SBATCH -e %x_%A_%a.err
 #SBATCH --time=24:00:00
