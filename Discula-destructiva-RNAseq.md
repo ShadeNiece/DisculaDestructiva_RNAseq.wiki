@@ -138,6 +138,8 @@ multiqc .
 <details><summary> 03. Fastp (v0.23.2) </summary>
 <p>
 
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_fastp`
+
 1. Symlink raw RNAseq reads for the combined isolates/treatments as well as the universal adaptors file
 ```
 ln -s ../01_read_renaming/*.fastq.gz .
@@ -162,7 +164,7 @@ nano 01_run_fastp.qsh
 #SBATCH -A ACF-UTK0032
 #SBATCH --partition=campus
 #SBATCH --qos=campus
-#SBATCH --array=0-17
+#SBATCH --array=0-35
 #SBATCH -o %x_%A_%a.out
 #SBATCH -e %x_%A_%a.err
 #SBATCH --time=24:00:00
@@ -210,14 +212,18 @@ fastp \
         --detect_adapter_for_pe \
         --length_required 30 \
         --disable_quality_filtering \
+        --cut_front \
+        --cut_tail \
+        --cut_window_size 4 \
         --trim_poly_g \
         --trim_poly_x \
+        --poly_x_min_len 5 \
+        --poly_g_min_len 5 \
         --thread 20 \
         --json fastp_out/${OUT}.json \
         --html fastp_out/${OUT}.html \
         --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
         --unpaired2 fastp_out/unpaired/${OUT}_unpaired
-
 ```
 ```
 sbatch 01_run_fastp.qsh
@@ -229,6 +235,8 @@ sbatch 01_run_fastp.qsh
 
 <details><summary> 04. FastQC (v0.12.1) Post-Trimming </summary>
 <p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/04_fastqc_post-trimming`
 
 1. Link trimmed reads
 ```
@@ -243,11 +251,14 @@ nano 01_run_fastqc.qsh
 #!/bin/bash
 #SBATCH --job-name=rna_fastqc
 #SBATCH --nodes=1
-#SBATCH --ntasks=30
+#SBATCH --ntasks=20
 #SBATCH --mem=5G
 #SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus-bigmem
-#SBATCH --qos=campus-bigmem
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --array=0-35
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
 #SBATCH --time=5:00:00
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
@@ -255,15 +266,20 @@ nano 01_run_fastqc.qsh
 eval "$(conda shell.bash hook)"
 conda activate fastqc
 
-for file  in *.fastq.gz
-do
-  	BASE=$(basename "$file" | sed 's/.fastq//')
-        echo "File $file"
-        echo "Base $BASE"
-        mkdir $BASE.fastQC
+# create an array variable containing the file names
+FILES=($(ls -1 *.fastq.gz))
 
-        fastqc -o $BASE.fastQC --threads 30 $file >& $BASE.fastQC.out
-done
+# get specific file name, assign it to the array function
+        # note that FILE variable is 0-indexed so
+        # for convenience we also began the task IDs with 0
+file=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+BASE=$(basename "$file" | sed 's/.fastq.gz//')
+echo "File $file"
+echo "Base $BASE"
+mkdir $BASE.fastQC
+
+fastqc -o $BASE.fastQC --threads 20 $file >& $BASE.fastQC.out
 ```
 ```
 sbatch 01_run_fastqc.qsh
