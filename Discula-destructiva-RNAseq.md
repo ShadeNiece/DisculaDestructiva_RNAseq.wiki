@@ -135,7 +135,7 @@ multiqc .
 </p>
 
 
-<details><summary> 03. Fastp (v0.23.2) </summary>
+<details><summary> 03a. Fastp (v0.23.2) </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03a_fastp_trimming`
