@@ -534,9 +534,6 @@ for R1 in ./rna_reads/*_R1_retrimmed.fastq.gz; do
 >& star_${BASE}.out
 done
 ```
-```
-sbatch 02_STAR_RNAseq_mapping.qsh
-```
 
 I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
 ```
@@ -546,6 +543,50 @@ ulimit -n
 
 ## Change limit
 ulimit -n 4096
+```
+```
+sbatch 02_STAR_RNAseq_mapping.qsh
+```
+
+Here is an example of some of the mapping stats from the `AS111_1PDA_combined.Log.final.out` file:
+```
+                                 Started job on |	Jun 18 09:33:34
+                             Started mapping on |	Jun 18 09:33:39
+                                    Finished on |	Jun 18 09:39:52
+       Mapping speed, Million of reads per hour |	320.91
+
+                          Number of input reads |	33249390
+                      Average input read length |	292
+                                    UNIQUE READS:
+                   Uniquely mapped reads number |	30462601
+                        Uniquely mapped reads % |	91.62%
+                          Average mapped length |	291.08
+                       Number of splices: Total |	12090502
+            Number of splices: Annotated (sjdb) |	10615722
+                       Number of splices: GT/AG |	11714833
+                       Number of splices: GC/AG |	217369
+                       Number of splices: AT/AC |	1597
+               Number of splices: Non-canonical |	156703
+                      Mismatch rate per base, % |	0.34%
+                         Deletion rate per base |	0.01%
+                        Deletion average length |	1.51
+                        Insertion rate per base |	0.00%
+                       Insertion average length |	1.42
+                             MULTI-MAPPING READS:
+        Number of reads mapped to multiple loci |	395165
+             % of reads mapped to multiple loci |	1.19%
+        Number of reads mapped to too many loci |	161725
+             % of reads mapped to too many loci |	0.49%
+                                  UNMAPPED READS:
+  Number of reads unmapped: too many mismatches |	0
+       % of reads unmapped: too many mismatches |	0.00%
+            Number of reads unmapped: too short |	2228175
+                 % of reads unmapped: too short |	6.70%
+                Number of reads unmapped: other |	1724
+                     % of reads unmapped: other |	0.01%
+                                  CHIMERIC READS:
+                       Number of chimeric reads |	0
+                            % of chimeric reads |	0.00%
 ```
 
 </details>
