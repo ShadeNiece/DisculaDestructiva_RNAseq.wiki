@@ -449,18 +449,21 @@ multiqc .
 <details><summary> 05. STAR </summary>
 <p>
 
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/05_STAR`
+
 1. Link the gff3 annotation file from Sphinx to Isaac
 ```
-cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_STAR/
 mkdir dd_genome_index
 cd dd_genome_index
 scp 'lwy647@sphinx.ag.utk.edu:/pickett_sphinx/projects/lwy647/DisculaDestructiva_Annotation/04_BRAKER/braker_outputs/dd.gff3' .
 ```
 
-2. Copy the masked genome
+2. Symlink the reference genome I created.
 ```
-cd /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_Annotation/03_STAR
-cp /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs .
+# In the dd_genome_index directory:
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_GenomeAssembly/analysis/12_tgsgapcloser/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs .
+
+# I'm just renaming for my own sake
 mv dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta
 ```
 
@@ -481,24 +484,24 @@ nano 01_index_genome.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STA$
+/lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_staic/STAR \
         --runMode genomeGenerate \
         --genomeDir dd_genome_index \
-        --genomeSAindexNbases 12 \
-        --genomeFastaFiles dd_as111_100x_final_nu_final_mt_combined.fasta.masked \
+        --genomeSAindexNbases 11 \
+        --genomeFastaFiles ./dd_genome_index/dd_as111_100x_assembly.hic.p_ctg_mt-filtered.post-proc.FINAL.tgsgapcloser.scaff_seqs.fasta \
         --runThreadN 40 \
         --sjdbGTFfile ./dd_genome_index/dd.gff3 \
         --sjdbGTFtagExonParentTranscript Parent \
-        --sjdbOverhang 149
+        --sjdbOverhang 146
 ```
 ```
 sbatch 01_index_genome.qsh
 ````
 
-4. Map reads
+4. Map RNAseq reads to reference genome.
 ```
 mkdir rna_reads
-ln -s ../../01_read_renaming/*.fastq.gz .
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk_trimming/bbduk_out/*retrimmed.fastq.gz .
 ```
 ```
 nano 02_STAR_RNAseq_mapping.qsh
@@ -516,18 +519,18 @@ nano 02_STAR_RNAseq_mapping.qsh
 #SBATCH --mail-type=BEGIN,END,FAIL
 #SBATCH --mail-user=lwy647@vols.utk.edu
 
-for R1 in ./rna_reads/*_R1.fastq.gz; do
+for R1 in ./rna_reads/*_R1_retrimmed.fastq.gz; do
   R2=$( sed 's/_R1/_R2/' <(echo $R1) )
-  BASE=$( basename $R1 | sed 's/_R1.fastq.gz//g')
+  BASE=$( basename $R1 | sed 's/_R1_retrimmed.fastq.gz//g')
 
 /lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --genomeDir dd_genome_index \
-        --readFilesIn $R1 $R2 \
+        --readFilesIn ./rna_reads/$R1 $R2 \
         --readFilesCommand zcat \
         --outFileNamePrefix ${BASE}. \
         --outSAMtype BAM SortedByCoordinate \
         --runThreadN 40 \
-       --limitBAMsortRAM 237374182400 \
+        --limitBAMsortRAM 237374182400 \
 >& star_${BASE}.out
 done
 ```
