@@ -233,6 +233,104 @@ sbatch 01_run_fastp.qsh
 </p>
 
 
+<details><summary> 03b. bbduk Trimming </summary>
+<p>
+
+Fastp wasn't removing all of the poly-A and poly-G adaptor contamination. I read some people recommend bbduk, which is part of the bbmap program. I already have bbmap conda installed so let's try that.
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk`
+
+1. Symlink the RNAseq reads and adaptor file
+```
+ln -s ../../../universal_adapters.fasta .
+ln -s ../01_read_renaming/*fastq.gz .
+```
+
+2. Run bbduk
+```
+nano 01_run_bbduk.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=bbduk_array
+#SBATCH --nodes=1
+#SBATCH --ntasks=20
+#SBATCH --mem=25G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --array=0-35
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+echo "host name : " `hostname`
+echo This is array task number $SLURM_ARRAY_TASK_ID
+
+# Activate conda environment
+eval "$(conda shell.bash hook)"
+conda activate bbmap
+
+# create an array variable containing the file names
+FILES=($(ls -1 *R1.fastq.gz))
+
+# get specific file name, assign it to the array function
+        # note that FILE variable is 0-indexed so
+        # for convenience we also began the task IDs with 0
+FQ=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+# create an output file name
+OUT=$(echo $FQ | sed 's/.fastq.gz//')
+
+#Make outdirectories
+mkdir bbduk_out
+
+# define read 1 and read 2 from the array
+r1=${FQ}
+r2=`sed 's/R1.fastq.gz/R2.fastq.gz/' <(echo ${FQ})`
+
+r1_out=$(basename $r1 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
+r2_out=$(basename $r2 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
+
+echo "Read 1: $r1"
+echo "Read 2: $r2"
+
+/nfs/home/lwy647/.conda/envs/bbmap/bin/bbduk.sh \
+        Xmx25g
+        threads=20
+        in1=${r1} \
+        out1=bbduk_out/${r1_out} \
+        in2=${r2} \
+        out2=bbduk_out/${r2_out} \
+        ref=universal_adapters.fasta \
+        stats=<file> \
+        rpkm=<file> \
+        --detect_adapter_for_pe \
+        --length_required 30 \
+        --disable_quality_filtering \
+        --cut_front \
+        --cut_tail \
+        --cut_window_size 4 \
+        --trim_poly_g \
+        --trim_poly_x \
+        --poly_x_min_len 5 \
+        --poly_g_min_len 5 \
+        --thread 20 \
+        --json fastp_out/${OUT}.json \
+        --html fastp_out/${OUT}.html \
+        --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
+        --unpaired2 fastp_out/unpaired/${OUT}_unpaired
+```
+```
+sbatch 01_run_bbduk.qsh
+```
+
+</details>
+</p>
+
+
 <details><summary> 04. FastQC (v0.12.1) Post-Trimming </summary>
 <p>
 
