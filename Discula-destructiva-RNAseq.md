@@ -525,7 +525,7 @@ for R1 in ./rna_reads/*_R1_retrimmed.fastq.gz; do
 
 /lustre/isaac/proj/UTK0032/sniece/software/STAR/STAR-2.7.11b/bin/Linux_x86_64_static/STAR \
         --genomeDir dd_genome_index \
-        --readFilesIn ./rna_reads/$R1 $R2 \
+        --readFilesIn $R1 $R2 \
         --readFilesCommand zcat \
         --outFileNamePrefix ${BASE}. \
         --outSAMtype BAM SortedByCoordinate \
@@ -536,6 +536,16 @@ done
 ```
 ```
 sbatch 02_STAR_RNAseq_mapping.qsh
+```
+
+I had to increase the maximum number of open file descriptors. STAR required a higher limit than the current setting.
+```
+## Check the current limit
+ulimit -n
+# 1024
+
+## Change limit
+ulimit -n 4096
 ```
 
 </details>
