@@ -138,7 +138,7 @@ multiqc .
 <details><summary> 03. Fastp (v0.23.2) </summary>
 <p>
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03_fastp`
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03a_fastp_trimming`
 
 1. Symlink raw RNAseq reads for the combined isolates/treatments as well as the universal adaptors file
 ```
@@ -238,12 +238,14 @@ sbatch 01_run_fastp.qsh
 
 Fastp wasn't removing all of the poly-A and poly-G adaptor contamination. I read some people recommend bbduk, which is part of the bbmap program. I already have bbmap conda installed so let's try that.
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk`
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk_trimming`
 
-1. Symlink the RNAseq reads and adaptor file
+Documentation: [https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbduk-guide/](https://jgi.doe.gov/data-and-tools/software-tools/bbtools/bb-tools-user-guide/bbduk-guide/) & [https://github.com/BioInfoTools/BBMap/blob/master/sh/bbduk.sh](https://github.com/BioInfoTools/BBMap/blob/master/sh/bbduk.sh)
+
+1. Symlink the trimmed RNAseq reads from fastp that still have poly-A and poly-G contamination as well as the adaptor file
 ```
 ln -s ../../../universal_adapters.fasta .
-ln -s ../01_read_renaming/*fastq.gz .
+ln -s ../03_fastp/fastp_out/*trimmed.fastq.gz .
 ```
 
 2. Run bbduk
@@ -274,7 +276,7 @@ eval "$(conda shell.bash hook)"
 conda activate bbmap
 
 # create an array variable containing the file names
-FILES=($(ls -1 *R1.fastq.gz))
+FILES=($(ls -1 *R1_trimmed.fastq.gz))
 
 # get specific file name, assign it to the array function
         # note that FILE variable is 0-indexed so
@@ -289,52 +291,38 @@ mkdir bbduk_out
 
 # define read 1 and read 2 from the array
 r1=${FQ}
-r2=`sed 's/R1.fastq.gz/R2.fastq.gz/' <(echo ${FQ})`
+r2=`sed 's/R1_trimmed.fastq.gz/R2_trimmed.fastq.gz/' <(echo ${FQ})`
 
-r1_out=$(basename $r1 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
-r2_out=$(basename $r2 | sed 's/.fastq.gz/_trimmed.fastq.gz/')
+r1_out=$(basename $r1 | sed 's/trimmed.fastq.gz/retrimmed.fastq.gz/')
+r2_out=$(basename $r2 | sed 's/trimmed.fastq.gz/retrimmed.fastq.gz/')
 
 echo "Read 1: $r1"
 echo "Read 2: $r2"
 
-/nfs/home/lwy647/.conda/envs/bbmap/bin/bbduk.sh \
-        Xmx25g
-        threads=20
+/nfs/home/lwy647/software/bbmap/bbduk.sh \
+        threads=20 \
         in1=${r1} \
         out1=bbduk_out/${r1_out} \
         in2=${r2} \
         out2=bbduk_out/${r2_out} \
         ref=universal_adapters.fasta \
-        stats=<file> \
-        rpkm=<file> \
-        --detect_adapter_for_pe \
-        --length_required 30 \
-        --disable_quality_filtering \
-        --cut_front \
-        --cut_tail \
-        --cut_window_size 4 \
-        --trim_poly_g \
-        --trim_poly_x \
-        --poly_x_min_len 5 \
-        --poly_g_min_len 5 \
-        --thread 20 \
-        --json fastp_out/${OUT}.json \
-        --html fastp_out/${OUT}.html \
-        --unpaired1 fastp_out/unpaired/${OUT}_unpaired \
-        --unpaired2 fastp_out/unpaired/${OUT}_unpaired
+        trimpolya=10 \
+        trimpolyg=10
 ```
 ```
 sbatch 01_run_bbduk.qsh
 ```
 
+Re-trimmed reads: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk_trimming/bbduk_out/*retrimmed.fastq.gz`
+
 </details>
 </p>
 
 
-<details><summary> 04. FastQC (v0.12.1) Post-Trimming </summary>
+<details><summary> 04. FastQC (v0.12.1) Post-Trimming on Fastp-trimmed Reads </summary>
 <p>
 
-Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/04_fastqc_post-trimming`
+Directory for fastp trimmed reads: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/04_fastqc_post-trimming/fastp_trimmed_reads`
 
 1. Link trimmed reads
 ```
@@ -388,6 +376,72 @@ sbatch 01_run_fastqc.qsh
 conda activate multiqc
 multiqc .
 ```
+
+4. Remove the `.err` & `.out` array files since they're not needed.
+
+</details>
+</p>
+
+
+<details><summary> 04. FastQC (v0.12.1) Post-Trimming on bbduk-trimmed Reads </summary>
+<p>
+
+Directory for bbduk-trimmed reads: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/04_fastqc_post-trimming/bbduk_trimmed_reads`
+
+1. Link trimmed reads
+```
+ln -s /lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/03b_bbduk_trimming/bbduk_out/*retrimmed.fastq.gz .
+```
+
+2. Run FastQC v0.12.1
+```
+nano 01_run_fastqc.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=rna_fastqc
+#SBATCH --nodes=1
+#SBATCH --ntasks=20
+#SBATCH --mem=5G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus
+#SBATCH --qos=campus
+#SBATCH --array=0-35
+#SBATCH -o %x_%A_%a.out
+#SBATCH -e %x_%A_%a.err
+#SBATCH --time=5:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate fastqc
+
+# create an array variable containing the file names
+FILES=($(ls -1 *.fastq.gz))
+
+# get specific file name, assign it to the array function
+        # note that FILE variable is 0-indexed so
+        # for convenience we also began the task IDs with 0
+file=${FILES[$SLURM_ARRAY_TASK_ID]}
+
+BASE=$(basename "$file" | sed 's/.fastq.gz//')
+echo "File $file"
+echo "Base $BASE"
+mkdir $BASE.fastQC
+
+fastqc -o $BASE.fastQC --threads 20 $file >& $BASE.fastQC.out
+```
+```
+sbatch 01_run_fastqc.qsh
+```
+
+3. Run MultiQC (v1.0.dev0)
+```
+conda activate multiqc
+multiqc .
+```
+
+4. Remove the `.err` & `.out` array files since they're not needed.
 
 </details>
 </p>
