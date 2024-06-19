@@ -446,7 +446,7 @@ multiqc .
 </details>
 </p>
 
-<details><summary> 05. STAR </summary>
+<details><summary> 05. STAR (v2.7.11b) </summary>
 <p>
 
 Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/05_STAR`
@@ -548,7 +548,7 @@ ulimit -n 4096
 sbatch 02_STAR_RNAseq_mapping.qsh
 ```
 
-Here is an example of some of the mapping stats from the `AS111_1PDA_combined.Log.final.out` file:
+* Here is an example of some of the mapping stats from the `AS111_1PDA_combined.Log.final.out` file:
 ```
                                  Started job on |	Jun 18 09:33:34
                              Started mapping on |	Jun 18 09:33:39
@@ -588,6 +588,113 @@ Here is an example of some of the mapping stats from the `AS111_1PDA_combined.Lo
                        Number of chimeric reads |	0
                             % of chimeric reads |	0.00%
 ```
+
+* Uniquely mapped reads:
+```
+for file in *.Log.final.out; do result=$(grep "Uniquely mapped reads %" "$file"); echo "$file: $result"; done
+```
+```
+AS111_1OAK_combined.Log.final.out:                         Uniquely mapped reads % |	87.85%
+AS111_1PDA_combined.Log.final.out:                         Uniquely mapped reads % |	91.62%
+AS111_2OAK_combined.Log.final.out:                         Uniquely mapped reads % |	90.01%
+AS111_2PDA_combined.Log.final.out:                         Uniquely mapped reads % |	90.80%
+AS111_3OAK_combined.Log.final.out:                         Uniquely mapped reads % |	90.74%
+AS111_3PDA_combined.Log.final.out:                         Uniquely mapped reads % |	91.68%
+VA17B_1OAK_combined.Log.final.out:                         Uniquely mapped reads % |	0.80%
+VA17B_1PDA_combined.Log.final.out:                         Uniquely mapped reads % |	0.98%
+VA17B_2OAK_combined.Log.final.out:                         Uniquely mapped reads % |	0.89%
+VA17B_2PDA_combined.Log.final.out:                         Uniquely mapped reads % |	1.10%
+VA17B_3OAK_combined.Log.final.out:                         Uniquely mapped reads % |	0.93%
+VA17B_3PDA_combined.Log.final.out:                         Uniquely mapped reads % |	1.06%
+WAP31_1OAK_combined.Log.final.out:                         Uniquely mapped reads % |	82.75%
+WAP31_1PDA_combined.Log.final.out:                         Uniquely mapped reads % |	82.29%
+WAP31_2OAK_combined.Log.final.out:                         Uniquely mapped reads % |	80.08%
+WAP31_2PDA_combined.Log.final.out:                         Uniquely mapped reads % |	80.72%
+WAP31_3OAK_combined.Log.final.out:                         Uniquely mapped reads % |	54.98%
+WAP31_3PDA_combined.Log.final.out:                         Uniquely mapped reads % |	82.07%
+```
+
+*** Notes about my STAR mapping ***
+
+* In general, my AS111 and WAP31 isolates mapped pretty good to my AS111 reference genome. However, the VA17B isolates did not - the avg % of uniquely mapped reads was 0.96%. I think this is because AS111 & WAP31 are both Discula destructiva, whereas VA17B is Juglanconis japonica, which is a different family. I think it might just be too far diverged from D. destructiva in order to map well to my AS111 reference genome. This is a documented issue people have had with low STAR mapping rates, and there's not much you can do other than trying a different aligner that might be able to handle the divergence a little better or just using a different reference genome. All that said, I'm going to just move forward with these results.
+
+
+</details>
+</p>
+
+<details><summary> 06. featureCounts (v2.0.6) </summary>
+<p>
+
+Directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/06_featureCounts`
+
+1. Symlink the bam files generated from STAR and the GFF3 file.
+```
+ln -s ../05_STAR/*.bam .
+ln -s ../05_STAR/dd_genome_index/dd.gff3 .
+```
+
+2. Install featureCounts
+```
+conda create -n featurecounts
+conda activate featurecounts
+conda install -c bioconda -c conda-forge subread=2.0.6
+
+# Path to featurecounts
+# /nfs/home/lwy647/.conda/envs/featurecounts/bin/featureCounts
+```
+
+3. Run featureCounts
+```
+nano 01_run_featureCounts.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_featureCounts
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate featurecounts
+
+# Set the name of the combined output file
+combined_output="combined_stats.txt"
+
+# Loop through each BAM file
+for i in *bam; do
+  # Extract the base name
+  BASE=$(basename ${i%%.Aligned.sortedByCoord.out.bam})
+
+  # Run featureCounts and save the output to an individual file
+  featureCounts \
+    -p \
+    -s 2 \
+    -T 30 \
+    -t gene \
+    -g ID \
+    -F GTF \
+    -a dd.gff3 \
+    -o ${BASE}.counts.txt \
+    ${BASE}.Aligned.sortedByCoord.out.bam
+
+  # Append the content of the individual output file to the combined output file
+  echo "Results for ${BASE}.Aligned.sortedByCoord.out.bam:" >> "$combined_output"
+  cat ${BASE}.counts.txt.summary >> "$combined_output"
+  echo "" >> "$combined_output"  # Add a blank line for readability
+done
+```
+```
+sbatch 01_run_featureCounts.qsh
+```
+* I wanted to output all the summary statistics to one combined filed name `combined_stats.txt` so it would be easier to look at.
+
+* featureCounts took ~1.5 minutes
 
 </details>
 </p>
