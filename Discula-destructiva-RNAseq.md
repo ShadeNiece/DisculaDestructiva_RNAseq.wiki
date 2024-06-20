@@ -696,6 +696,50 @@ sbatch 01_run_featureCounts.qsh
 
 * featureCounts took ~1.5 minutes
 
+4. I reran featureCounts because it looks like DESeq2 requires only 1 input file of counts, so I ran featureCounts on all 18 bam files at once.
+```
+mkdir featureCounts_rerun
+cd featureCounts_rerun
+```
+```
+ln -s ../*.bam .
+ln -s ../dd.gff3 .
+```
+```
+nano 01_run_featureCounts.qsh
+```
+```
+#!/bin/bash
+#SBATCH --job-name=run_featureCounts
+#SBATCH --nodes=1
+#SBATCH --ntasks=30
+#SBATCH --mem=100G
+#SBATCH -A ACF-UTK0032
+#SBATCH --partition=campus-bigmem
+#SBATCH --qos=campus-bigmem
+#SBATCH --time=24:00:00
+#SBATCH --mail-type=BEGIN,END,FAIL
+#SBATCH --mail-user=lwy647@vols.utk.edu
+
+eval "$(conda shell.bash hook)"
+conda activate featurecounts
+
+  # Run featureCounts and save the output to an individual file
+  featureCounts \
+    -p \
+    -s 2 \
+    -T 30 \
+    -t gene \
+    -g ID \
+    -F GTF \
+    -a dd.gff3 \
+    -o ${BASE}.counts.txt \
+    *.bam
+```
+```
+sbatch 01_run_featureCounts.qsh
+```
+
 </details>
 </p>
 
