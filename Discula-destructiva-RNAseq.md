@@ -643,68 +643,39 @@ conda install -c bioconda -c conda-forge subread=2.0.6
 # /nfs/home/lwy647/.conda/envs/featurecounts/bin/featureCounts
 ```
 
-3. Run featureCounts
+3. File renaming
+
+I first wanted to rename the files so they did not have the "_combined" part in the names and the reps would be separated by underscores. This is for the DESeq2 R script in the next step.
 ```
-nano 01_run_featureCounts.qsh
+nano file_renaming.qsh
 ```
 ```
-#!/bin/bash
-#SBATCH --job-name=run_featureCounts
-#SBATCH --nodes=1
-#SBATCH --ntasks=30
-#SBATCH --mem=100G
-#SBATCH -A ACF-UTK0032
-#SBATCH --partition=campus-bigmem
-#SBATCH --qos=campus-bigmem
-#SBATCH --time=24:00:00
-#SBATCH --mail-type=BEGIN,END,FAIL
-#SBATCH --mail-user=lwy647@vols.utk.edu
-
-eval "$(conda shell.bash hook)"
-conda activate featurecounts
-
-# Set the name of the combined output file
-combined_output="combined_stats.txt"
-
-# Loop through each BAM file
-for i in *bam; do
-  # Extract the base name
-  BASE=$(basename ${i%%.Aligned.sortedByCoord.out.bam})
-
-  # Run featureCounts and save the output to an individual file
-  featureCounts \
-    -p \
-    -s 2 \
-    -T 30 \
-    -t gene \
-    -g ID \
-    -F GTF \
-    -a dd.gff3 \
-    -o ${BASE}.counts.txt \
-    ${BASE}.Aligned.sortedByCoord.out.bam
-
-  # Append the content of the individual output file to the combined output file
-  echo "Results for ${BASE}.Aligned.sortedByCoord.out.bam:" >> "$combined_output"
-  cat ${BASE}.counts.txt.summary >> "$combined_output"
-  echo "" >> "$combined_output"  # Add a blank line for readability
+for file in *combined.Aligned.sortedByCoord.out.bam; do
+    # Extract the base name and the extension
+    base=$(basename "$file" .Aligned.sortedByCoord.out.bam)
+    
+    # Remove the "_combined" part
+    new_base=$(echo "$base" | sed 's/_combined//')
+    
+    # Rearrange the components of the base name
+    new_base=$(echo "$new_base" | awk -F_ '{print $1"_"$3"_"$2}')
+    
+    # Construct the new file name
+    new_file="${new_base}.Aligned.sortedByCoord.out.bam"
+    
+    # Rename the file
+    mv "$file" "$new_file"
+    
+    # Print the renaming operation for confirmation
+    echo "Renamed: $file to $new_file"
 done
 ```
 ```
-sbatch 01_run_featureCounts.qsh
-```
-* I wanted to output all the summary statistics to one combined filed name `combined_stats.txt` so it would be easier to look at.
+bash file_renaming.qsh
+````
 
-* featureCounts took ~1.5 minutes
+4. Run featureCounts
 
-4. I reran featureCounts because it looks like DESeq2 requires only 1 input file of counts, so I ran featureCounts on all 18 bam files at once.
-```
-mkdir featureCounts_rerun
-cd featureCounts_rerun
-```
-```
-ln -s ../*.bam .
-ln -s ../dd.gff3 .
-```
 ```
 nano 01_run_featureCounts.qsh
 ```
@@ -724,21 +695,22 @@ nano 01_run_featureCounts.qsh
 eval "$(conda shell.bash hook)"
 conda activate featurecounts
 
-  # Run featureCounts and save the output to an individual file
-  featureCounts \
-    -p \
-    -s 2 \
-    -T 30 \
-    -t gene \
-    -g ID \
-    -F GTF \
-    -a dd.gff3 \
-    -o ${BASE}.counts.txt \
-    *.bam
+# Run featureCounts and save the output to an individual file
+featureCounts \
+        -p \
+        -s 2 \
+        -T 30 \
+        -t gene \
+        -g ID \
+        -F GTF \
+        -a dd.gff3 \
+        -o combined.counts.txt \
+        *bam
 ```
 ```
 sbatch 01_run_featureCounts.qsh
 ```
+* this will output a `counts.txt` & `counts.txt.summary` file. The `counts.txt` file will be used for DESeq2.
 
 </details>
 </p>
@@ -767,7 +739,7 @@ install.packages("pheatmap")
 2. Secure copy the count files from featureCounts to your local drive
 ```
 # In your local drive:
-scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/06_featureCounts/*.counts.txt' .
+scp 'lwy647@login.isaac.utk.edu:/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/analysis/06_featureCounts/combined.counts.txt' .
 ```
 
 3. Wherever you end up copying the counts file, you'll need to modify the path to this folder in the R script in the following line to reflect where on your computer the files are located:
