@@ -830,6 +830,18 @@ pheatmap(mat, cluster_rows=TRUE, show_rownames=TRUE,
          cluster_cols=TRUE)
 ```
 
+summary
+```
+out of 10211 with nonzero total read count
+adjusted p-value < 0.05
+LFC > 0 (up)       : 162, 1.6%
+LFC < 0 (down)     : 78, 0.76%
+outliers [1]       : 0, 0%
+low counts [2]     : 2572, 25%
+(mean count < 38)
+[1] see 'cooksCutoff' argument of ?results
+[2] see 'independentFiltering' argument of ?results
+```
 
 
 
