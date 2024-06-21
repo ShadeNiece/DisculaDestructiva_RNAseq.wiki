@@ -843,7 +843,23 @@ low counts [2]     : 2572, 25%
 [2] see 'independentFiltering' argument of ?results
 ```
 
-
+summary(res_sig)
+```
+    baseMean        log2FoldChange       lfcSE             stat       
+ Min.   :   51.06   Min.   :-8.616   Min.   :0.3549   Min.   :-7.674  
+ 1st Qu.:  167.86   1st Qu.:-2.253   1st Qu.:0.6719   1st Qu.:-3.393  
+ Median :  417.31   Median : 2.717   Median :0.8672   Median : 3.451  
+ Mean   : 1266.41   Mean   : 1.300   Mean   :0.8464   Mean   : 1.438  
+ 3rd Qu.: 1128.85   3rd Qu.: 3.764   3rd Qu.:1.0249   3rd Qu.: 4.246  
+ Max.   :22453.13   Max.   : 7.441   Max.   :1.3562   Max.   : 7.640  
+     pvalue               padj          
+ Min.   :0.000e+00   Min.   :0.0000000  
+ 1st Qu.:2.603e-06   1st Qu.:0.0003252  
+ Median :1.214e-04   Median :0.0076971  
+ Mean   :3.461e-04   Mean   :0.0137734  
+ 3rd Qu.:5.783e-04   3rd Qu.:0.0245071  
+ Max.   :1.548e-03   Max.   :0.0492834
+```
 
 
 </details>
