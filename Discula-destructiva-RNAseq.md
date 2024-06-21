@@ -749,17 +749,29 @@ setwd("~/Desktop/dd_rnaseq/read_counts/")
 
 4. I'm copying the `DESeq_STAR.R` script that Ryan used in his most recent RNAseq workshop. I saved the R script to the same directory as my count files: `~/Desktop/dd_rnaseq/read_counts/`
 ```
+## Install the packages but then comment them out after
+# install.packages("BiocManager")
+# BiocManager::install("DESeq2")
+# BiocManager::install("tximport")
+# BiocManager::install("GenomicFeatures")
+# BiocManager::install("clusterProfiler")
+# BiocManager::install("pathview")
+# BiocManager::install("enrichplot")
+
+install.packages("tidyverse")
+install.packages("pheatmap")
+
 library(DESeq2)
 library(pheatmap)
 
 
-setwd("~/Desktop/dd_rnaseq/read_counts/")
+setwd("~/Desktop/dd_rnaseq/deseq_dge/")
 
 # open the featureCounts matrix as a matrix
 counts <- read.table("combined.counts.txt", sep="\t", header=TRUE, row.names="Geneid")
 
 # keep only the sample count columns
-counts <- counts[, (ncol(counts)-5):ncol(counts)]
+counts <- counts[, (ncol(counts)-17):ncol(counts)]
 
 sample_id <- colnames(counts)
 sample_id <- sapply(strsplit(sample_id, "[.]"), "[", 1)
@@ -767,25 +779,25 @@ colnames(counts) <- sample_id
 counts <- as.matrix(counts)
 
 # create a sample dataframe where sample ids are in the SAME ORDER as counts matrix above
-hours_cold <- sapply(strsplit(sample_id, "_"), "[", 2)
+treatment <- sapply(strsplit(sample_id, "_"), "[", 2)
 rep <- sapply(strsplit(sample_id, "_"), "[", 3)
-samples <- data.frame(sample_id, hours_cold, rep)
+samples <- data.frame(sample_id, treatment, rep)
 rownames(samples) <- samples$sample_id
 samples <- samples[, -1]
 
 # create a DESeq object from our matrix
 dds <- DESeqDataSetFromMatrix(countData = counts,
                               colData = samples,
-                              design = ~ hours_cold)
+                              design = ~ treatment)
 
 # run the DESeq!
 dds <- DESeq(dds)
 plotDispEsts(dds)
 
 rld <- rlog(dds, blind = FALSE)
-plotPCA(rld, intgroup = c("hours_cold"))
+plotPCA(rld, intgroup = c("treatment"))
 
-res <- results(dds, alpha = 0.05, contrast = c("hours_cold", "0h", "3h"))
+res <- results(dds, alpha = 0.05, contrast = c("treatment", "OAK", "PDA"))
 res_ord <- res[order(res$padj, -abs(res$log2FoldChange)),]
 write.csv(res_ord, file="star_featurecounts_results.csv")
 summary(res)
@@ -805,6 +817,8 @@ rownames(res)[idx]
 
 
 # optional volcano plot
+# BiocManager::install("apeglm")
+# BiocManager::install("EnhancedVolcano")
 library(apeglm)
 library(EnhancedVolcano)
 library(ggpubr)
@@ -816,7 +830,7 @@ EnhancedVolcano(res, x = 'log2FoldChange',
                 y = 'padj',)
 
 # create a plot for a single gene
-plotCounts(dds, gene="gene-AT4G25480", intgroup="hours_cold")
+plotCounts(dds, gene="g9869", intgroup="treatment")
 
 # create a heatmap
 # first run vst (quickly estimate dispersion trend and apply a variance stabilizing transformation)
