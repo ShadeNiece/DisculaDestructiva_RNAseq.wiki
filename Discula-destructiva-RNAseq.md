@@ -233,7 +233,7 @@ sbatch 01_run_fastp.qsh
 </p>
 
 
-<details><summary> 03b. bbduk Trimming </summary>
+<details><summary> 03b. bbduk (v39.06) Trimming </summary>
 <p>
 
 Fastp wasn't removing all of the poly-A and poly-G adaptor contamination. I read some people recommend bbduk, which is part of the bbmap program. I already have bbmap conda installed so let's try that.
