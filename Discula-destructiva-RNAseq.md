@@ -1,10 +1,14 @@
 ## Background
 * Genome Assembly GitHub: [https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-HiFi-Assembly-%5BUPDATED%5D](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-HiFi-Assembly-%5BUPDATED%5D)
 * Genome Annotation GitHub: [https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-Genome-Annotation](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-Genome-Annotation)
-* Raw RNAseq data locations:
-* 
-* 
-* Sarah's external hard drive
+* Locations of stored raw RNAseq data:
+
+> * ISAAC-NG directory: `/lustre/isaac/proj/UTK0032/sniece/DisculaDestructiva_RNAseq/raw_data`
+> * Google Drive Backup: [lwy647@vols.utk.edu](mailto:lwy647@vols.utk.edu) `My Drive/Shade Niece_Grad School/MS_Discula_Destructiva_Project/Bioinformatics Data Analyses/Discula_raw_data/Discula_raw/RNAseq`
+> * Sarah's external hard drive
+
+
+***
 
 ## Pipeline
 <details><summary> 01. Read Processing </summary>
