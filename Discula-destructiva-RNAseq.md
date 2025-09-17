@@ -1172,12 +1172,101 @@ barplot(enrich_GO_down, showCategory = 20)
 </details>
 </p>
 
-<details><summary> 09. Candidate Virulence Factor Identification </summary>
+<details><summary> 09. DGE & Candidate Virulence Factor Overlap </summary>
 <p>
 
 * Analysis will be performed within R Studio.
+* Aanalysis for identifying candidate virulence factors (signal peptides, CAZymes, and effectors) can be found in the annotation wiki here: [https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-Genome-Annotation](https://github.com/ShadeNiece/DisculaDestructiva_GenomeAssembly-Annotation/wiki/Discula-destructiva-Genome-Annotation)
 
-1. Download necessary input files. You will need the list of significant results from DGE analysis
+1. Download necessary input files. You will need the list of significant results from DGE analysis and list of candidate virulence factors.
+
+2. Run analysis. Copy of R code here:
+```
+#################################################
+########## Install necessary packages ###########
+#################################################
+# install.packages("readxl")
+# install.packages("ggvenn")
+
+#################################################
+################# Load libraries ################
+#################################################
+library(readxl)
+library(ggplot2)
+library(ggvenn)
+
+#################################################
+##### Set working directory for saving work #####
+#################################################
+setwd("/Users/shadeniece/Desktop/Discula/virulence_factors/overlapping_assessment")
+
+#################################################
+########### Prepare files and objects ###########
+#################################################
+## 1. Read in the data.
+dge_list <- read_excel("DGE_OAKvsPDA_significant_results.xlsx")
+effectors <- read_excel("dd_as111_effectors.xlsx")
+signal_peptides <- read_excel("dd_as111_signal_peptides.xlsx")
+cazymes <- read_excel("dd_as111_cazymes.xlsx")
+
+## 2. Remove any suffixes ending in ".t1/.t2".
+effectors$`Gene ID` <- sub("\\..*", "", effectors$`Gene ID`)
+signal_peptides$`Gene ID` <- sub("\\..*", "", signal_peptides$`Gene ID`)
+cazymes$`Gene ID` <- sub("\\..*", "", cazymes$`Gene ID`)
+
+#################################################
+########### Find overlaps in gene IDs ###########
+#################################################
+## 1. Find overlaps in Gene IDs and create summary dataframe.
+overlap_summary <- data.frame(
+  GeneID = dge_list$`Gene ID`,
+  Effector = dge_list$`Gene ID` %in% effectors$`Gene ID`,
+  SignalPeptide = dge_list$`Gene ID` %in% signal_peptides$`Gene ID`,
+  CAZyme = dge_list$`Gene ID` %in% cazymes$`Gene ID`
+)
+# Count the number of categories each gene has been classified as.
+overlap_summary$TotalCategories <- rowSums(overlap_summary[, -1])
+# Count how many of our significant (padj<0.05) differentially expressed genes fall into each category.
+table(overlap_summary$TotalCategories)
+############################
+#####   0   1   2   3 ######
+##### 123  49  43  25 ######
+############################
+write.csv(overlap_summary, "overlap_results.csv", row.names = FALSE)
+
+#################################################
+#################### Plotting ###################
+#################################################
+## 1. Make a basic vertical bar plot.
+ggplot(overlap_summary, aes(x = factor(TotalCategories))) +
+  geom_bar(fill = "purple") +
+  labs(
+    title = "Virulence Factor Counts of Differentially Expressed Genes",
+    x = "Number of Virulence Factors",
+    y = "Gene Count",
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, size = 12, face = "bold"),
+    axis.title.x = element_text(size = 12),
+    axis.title.y = element_text(size = 12, angle = 0, vjust = 0.5),
+    panel.grid.major.x = element_blank(),
+    panel.grid.minor.x = element_blank()
+  )
+ggsave("Bar_Plot_Virulence_Factors.png", plot = last_plot(), width = 8, height = 6, dpi = 600)
+
+## 2. Make a Venn Diagram.
+ggvenn(list(
+  Effectors = overlap_summary$GeneID[overlap_summary$Effector],
+  SignalPeptides = overlap_summary$GeneID[overlap_summary$SignalPeptide],
+  CAZymes = overlap_summary$GeneID[overlap_summary$CAZyme]
+),
+fill_color = c("red", "purple", "yellow"),
+set_name_size = 12,
+fill_alpha = 0.5,
+text_size = 6)
+ggsave("Venn_Diagram_Virulence_Factors.png", plot = last_plot(), width = 8, height = 6, dpi = 600)
+```
  
 </details>
 </p>
