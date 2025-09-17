@@ -1171,3 +1171,13 @@ barplot(enrich_GO_down, showCategory = 20)
 
 </details>
 </p>
+
+<details><summary> 09. Candidate Virulence Factor Identification </summary>
+<p>
+
+* Analysis will be performed within R Studio.
+
+1. Download necessary input files. You will need the list of significant results from DGE analysis
+ 
+</details>
+</p>
