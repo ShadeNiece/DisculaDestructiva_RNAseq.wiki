@@ -1,1 +1,1 @@
-This wiki includes all the documentation for the RNAseq analysis (differential gene expression & GO/KEGG Enrichment analysis) for Discula destructiva.
+This wiki includes all the documentation for the RNAseq analysis (differential gene expression, GO/KEGG Enrichment analysis, and overlap of DGE analysis and candidate virulence factor identification) for Discula destructiva.
